@@ -1,9 +1,11 @@
+/** @jest-environment node */
 import {
   compressMempoolTransaction,
   compressTransaction,
   getAmount,
   getTicker,
   getToAddress,
+  handleContractLogHex,
 } from '../transaction-utils';
 
 const extraProperties = {
@@ -133,6 +135,22 @@ const mockMempoolContractCall: any = {
 };
 
 describe('transaction-utils', () => {
+  describe('handleContractLogHex', () => {
+    it('should decode valid UTF-8 buffers', () => {
+      expect(handleContractLogHex({ repr: '0x68c3a9', hex: '0x020000000368c3a9' })).toBe('hé');
+    });
+
+    it('should preserve invalid UTF-8 buffers as hex', () => {
+      expect(handleContractLogHex({ repr: '0x00ff80', hex: '0x020000000300ff80' })).toBe(
+        '0x00ff80'
+      );
+    });
+
+    it('should format non-buffer Clarity values', () => {
+      expect(handleContractLogHex({ repr: 'true', hex: '0x03' })).toBe('true');
+    });
+  });
+
   describe('getToAddress', () => {
     it('should return recipient address for token transfer transactions', () => {
       expect(getToAddress(mockFullTransaction)).toBe('ST1RECIPIENT456');

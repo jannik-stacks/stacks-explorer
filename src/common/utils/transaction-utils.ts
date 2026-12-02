@@ -235,7 +235,9 @@ function formatValue(repr: string, hex: string) {
 export function handleContractLogHex({ repr, hex }: { repr: string; hex: string }) {
   if (repr?.startsWith('0x')) {
     try {
-      return Buffer.from(repr.replace('0x', ''), 'hex').toString('utf8');
+      return new TextDecoder('utf-8', { fatal: true }).decode(
+        Buffer.from(repr.replace('0x', ''), 'hex')
+      );
     } catch (e) {
       return formatValue(repr, hex);
     }

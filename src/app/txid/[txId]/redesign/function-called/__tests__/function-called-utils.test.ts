@@ -1,4 +1,5 @@
 import { TxDetailsOf } from '@/common/types/tx-v3';
+import { TextDecoder, TextEncoder } from 'util';
 
 import { ClarityAbiFunction, cvToJSON, hexToCV } from '@stacks/transactions';
 
@@ -9,6 +10,8 @@ import {
   getFunctionResultSuccessStatus,
   isTupleType,
 } from '../utils';
+
+Object.assign(global, { TextDecoder, TextEncoder });
 
 export const contractCallTxWithNonTupleResult = {
   tx_id: '0xa3a507295688f791c5e4e78ba2d293bd8c415f1232357f82f539410c5ae20dd1',
@@ -188,6 +191,8 @@ jest.mock('@stacks/transactions', () => ({
   cvToJSON: jest.fn(),
   hexToCV: jest.fn(),
   getTypeString: jest.requireActual('@stacks/transactions').getTypeString,
+  Cl: jest.requireActual('@stacks/transactions').Cl,
+  ClarityType: jest.requireActual('@stacks/transactions').ClarityType,
 }));
 
 // v3 encodes contract call arguments as bare `{ hex, repr }` values.
@@ -414,14 +419,14 @@ describe('Function Called Utils', () => {
     });
 
     it('handles tuple values correctly', () => {
-      const result = formatClarityValue({
-        type: 'tuple',
-        repr: '(tuple (key1 value1) (key2 value2))',
-      });
+      (hexToCV as jest.Mock).mockImplementation(jest.requireActual('@stacks/transactions').hexToCV);
+      const result = formatClarityValue(
+        contractCallTxWithNonTupleResult.contract_call.function_args[4]
+      );
 
       expect(result).toEqual({
-        name: '',
-        value: 'key1: value1, key2: value2, ',
+        name: 'user-pox-addr',
+        value: '{ hashbytes: 0x4510bcb888f8233b853c57151d98a4b3624aadaf, version: 0x01 }',
         type: 'Tuple',
       });
     });
@@ -441,6 +446,19 @@ describe('Function Called Utils', () => {
   });
 
   describe('formatFunctionResult', () => {
+    it.each(contractCallTxWithNonTupleResult.events.map(event => event.contract_log.value))(
+      'preserves nested PoX data in $repr',
+      logValue => {
+        const actual = jest.requireActual('@stacks/transactions');
+        (hexToCV as jest.Mock).mockImplementation(actual.hexToCV);
+        (cvToJSON as jest.Mock).mockImplementation(actual.cvToJSON);
+
+        const data = formatFunctionResult(logValue).find(entry => entry.name === 'data');
+
+        expect(data).toMatchSnapshot();
+      }
+    );
+
     it('formats non-tuple results correctly', () => {
       // Mock the hexToCV and cvToJSON functions for a non-tuple result
       (hexToCV as jest.Mock).mockReturnValue({});

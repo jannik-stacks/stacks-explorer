@@ -3,11 +3,30 @@ import { TxDetailsOf } from '@/common/types/tx-v3';
 import {
   Cl,
   ClarityAbiFunction,
+  ClarityAbiType,
   ClarityType,
   cvToJSON,
-  getTypeString,
   hexToCV,
 } from '@stacks/transactions';
+
+export function getTypeString(type: ClarityAbiType): string {
+  if (typeof type === 'string') {
+    if (type === 'uint128') return 'uint';
+    if (type === 'int128') return 'int';
+    return type;
+  }
+  if ('buffer' in type) return `(buff ${type.buffer.length})`;
+  if ('string-ascii' in type) return `(string-ascii ${type['string-ascii'].length})`;
+  if ('string-utf8' in type) return `(string-utf8 ${type['string-utf8'].length})`;
+  if ('response' in type) {
+    return `(response ${getTypeString(type.response.ok)} ${getTypeString(type.response.error)})`;
+  }
+  if ('optional' in type) return `(optional ${getTypeString(type.optional)})`;
+  if ('tuple' in type) {
+    return `(tuple ${type.tuple.map(entry => `(${entry.name} ${getTypeString(entry.type)})`).join(' ')})`;
+  }
+  return `(list ${type.list.length} ${getTypeString(type.list.type)})`;
+}
 
 export interface PrettyFunctionResult {
   display: string;
@@ -157,8 +176,11 @@ const getReprValue = ({ type, value }: ReprValueProps) => {
 };
 
 // TODO: add tests for this
-export function formatFunctionResult(result: ContractCallTxResult): FormattedClarityValue[] {
-  const { success, type, value } = cvToJSON(hexToCV(result.hex)); // TODO: what type are we handling here?
+export function formatFunctionResult(
+  result: ContractCallTxResult,
+  functionAbi?: ClarityAbiFunction
+): FormattedClarityValue[] {
+  const { success, value } = cvToJSON(hexToCV(result.hex)); // TODO: what type are we handling here?
   if (isTupleType(value?.type)) {
     const formattedResult = Object.keys(value.value).map((name: string) => {
       const isNestedType = Object.keys(value.value).includes('type');
@@ -174,7 +196,7 @@ export function formatFunctionResult(result: ContractCallTxResult): FormattedCla
     return formattedResult;
   } else {
     const formattedResult = formatClarityValue({
-      type: type.replace('UnknownType', '').trim(),
+      type: functionAbi ? getTypeString(functionAbi.outputs.type) : '',
       repr: result.repr,
     });
     return [formattedResult];

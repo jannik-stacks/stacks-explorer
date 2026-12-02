@@ -187,7 +187,6 @@ export const contractCallTxWithTupleResult = {
 jest.mock('@stacks/transactions', () => ({
   cvToJSON: jest.fn(),
   hexToCV: jest.fn(),
-  getTypeString: jest.requireActual('@stacks/transactions').getTypeString,
 }));
 
 // v3 encodes contract call arguments as bare `{ hex, repr }` values.
@@ -441,6 +440,40 @@ describe('Function Called Utils', () => {
   });
 
   describe('formatFunctionResult', () => {
+    it.each([
+      {
+        hex: '0x0703',
+        repr: '(ok true)',
+        inferred: '(response bool UnknownType)',
+        type: { response: { ok: 'bool', error: 'uint128' } },
+        expected: '(response bool uint)',
+      },
+      {
+        hex: '0x080100000000000000000000000000000001',
+        repr: '(err u1)',
+        inferred: '(response UnknownType uint)',
+        type: { response: { ok: 'bool', error: 'uint128' } },
+        expected: '(response bool uint)',
+      },
+      {
+        hex: '0x09',
+        repr: 'none',
+        inferred: '(optional none)',
+        type: { optional: 'uint128' },
+        expected: '(optional uint)',
+      },
+    ])('uses the ABI type for $repr', ({ hex, repr, inferred, type, expected }) => {
+      (hexToCV as jest.Mock).mockReturnValue({});
+      (cvToJSON as jest.Mock).mockReturnValue({ type: inferred, value: null });
+
+      const result = formatFunctionResult({ hex, repr }, {
+        ...delegateStxAbi,
+        outputs: { type },
+      } as ClarityAbiFunction);
+
+      expect(result).toEqual([{ name: '', value: repr, type: expected }]);
+    });
+
     it('formats non-tuple results correctly', () => {
       // Mock the hexToCV and cvToJSON functions for a non-tuple result
       (hexToCV as jest.Mock).mockReturnValue({});
@@ -450,16 +483,19 @@ describe('Function Called Utils', () => {
         value: true,
       });
 
-      const result = formatFunctionResult({
-        hex: '0x0703',
-        repr: '(ok true)',
-      });
+      const result = formatFunctionResult(
+        {
+          hex: '0x0703',
+          repr: '(ok true)',
+        },
+        delegateStxAbi
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0]).toEqual({
         name: '',
         value: '(ok true)',
-        type: 'Boolean',
+        type: '(response bool int)',
       });
 
       // Verify hexToCV was called with the correct hex value
@@ -547,13 +583,13 @@ describe('Function Called Utils', () => {
         value: true,
       });
 
-      const result = formatFunctionResult(txResult);
+      const result = formatFunctionResult(txResult, delegateStxAbi);
 
       const expectedResult = [
         {
           name: '',
           value: '(ok true)',
-          type: '(response bool)',
+          type: '(response bool int)',
         },
       ];
 

@@ -49,25 +49,28 @@ describe('useNftMetadata', () => {
     mockUseMetadataApi.mockReturnValue(mockClient);
   });
 
-  it('should fetch NFT metadata for a given contract and token ID', async () => {
-    mockClient.GET.mockResolvedValueOnce({ data: mockNftMetadata, error: undefined });
+  it.each(['42', '340282366920938463463374607431768211455'])(
+    'should fetch NFT metadata for token ID %s without losing precision',
+    async tokenId => {
+      mockClient.GET.mockResolvedValueOnce({ data: mockNftMetadata, error: undefined });
 
-    const { result } = renderHook(
-      () => useNftMetadata({ contractId: 'SP123.contract', tokenId: '42' }),
-      { wrapper: createWrapper() }
-    );
+      const { result } = renderHook(
+        () => useNftMetadata({ contractId: 'SP123.contract', tokenId }),
+        { wrapper: createWrapper() }
+      );
 
-    expect(result.current.isLoading).toBe(true);
+      expect(result.current.isLoading).toBe(true);
 
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
+      await waitFor(() => {
+        expect(result.current.isSuccess).toBe(true);
+      });
 
-    expect(result.current.data).toEqual(mockNftMetadata);
-    expect(mockClient.GET).toHaveBeenCalledWith('/metadata/v1/nft/{principal}/{token_id}', {
-      params: { path: { principal: 'SP123.contract', token_id: 42 } },
-    });
-  });
+      expect(result.current.data).toEqual(mockNftMetadata);
+      expect(mockClient.GET).toHaveBeenCalledWith('/metadata/v1/nft/{principal}/{token_id}', {
+        params: { path: { principal: 'SP123.contract', token_id: tokenId } },
+      });
+    }
+  );
 
   it('should not fetch when contractId is undefined', () => {
     const { result } = renderHook(() => useNftMetadata({ contractId: undefined, tokenId: '42' }), {

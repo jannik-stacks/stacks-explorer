@@ -23,7 +23,7 @@ export const useNftMetadata = (
     queryKey: getNftMetadataQueryKey(contractId!, tokenId!),
     queryFn: async () => {
       const { data, error } = await client.GET('/metadata/v1/nft/{principal}/{token_id}', {
-        params: { path: { principal: contractId!, token_id: parseInt(tokenId!) } },
+        params: { path: { principal: contractId!, token_id: tokenId! as unknown as number } },
       });
       if (error) throw new Error('Failed to fetch NFT metadata');
       return data;

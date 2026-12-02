@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Function Called Utils formatFunctionResult preserves nested PoX data in (ok (tuple (balance u11716146) (burnchain-unlock-height u909650) (data (tuple (amount-ustx u1447750000) (delegate-to 'SPXVRSEH2BKSXAEJ00F1BY562P45D5ERPSKR4Q33) (end-cycle-id none) (pox-addr none) (start-cycle-id u116) (unlock-burn-height none))) (locked u1436750000) (name "delegate-stx") (stacker 'SP3T156FGQ9J6H9A6AZY2BA6SJJCCHPZB0Z97STDF))) 1`] = `
+{
+  "name": "data",
+  "type": "Tuple",
+  "value": "{ amount-ustx: u1447750000, delegate-to: 'SPXVRSEH2BKSXAEJ00F1BY562P45D5ERPSKR4Q33, end-cycle-id: none, pox-addr: none, start-cycle-id: u116, unlock-burn-height: none }",
+}
+`;
+
+exports[`Function Called Utils formatFunctionResult preserves nested PoX data in (ok (tuple (balance u11716146) (burnchain-unlock-height u909650) (data (tuple (delegate-to 'SPXVRSEH2BKSXAEJ00F1BY562P45D5ERPSKR4Q33) (end-cycle-id none) (start-cycle-id u116))) (locked u1436750000) (name "revoke-delegate-stx") (stacker 'SP3T156FGQ9J6H9A6AZY2BA6SJJCCHPZB0Z97STDF))) 1`] = `
+{
+  "name": "data",
+  "type": "Tuple",
+  "value": "{ delegate-to: 'SPXVRSEH2BKSXAEJ00F1BY562P45D5ERPSKR4Q33, end-cycle-id: none, start-cycle-id: u116 }",
+}
+`;

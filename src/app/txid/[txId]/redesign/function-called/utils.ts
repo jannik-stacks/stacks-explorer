@@ -57,35 +57,6 @@ const formatClarityValueType = (type: string) => {
   return type;
 };
 
-const tupleToArr = (
-  tuple: string // TODO: add tests for this
-) => {
-  return tuple
-    .replace('(tuple (', '')
-    .replace('))', '')
-    .split(') (')
-    .map(item => item.split(' '));
-};
-
-function formatTupleResult(tuple: string) {
-  // TODO: add tests for this
-  const tupleArr = tupleToArr(tuple);
-  let result = '';
-  tupleArr.forEach((entry: any, index: number) => {
-    if (entry && entry.length) {
-      const key = entry?.[0]?.replace(/\(/g, '');
-      const value = entry?.[1]?.replace(/\)/g, '');
-      result += `${key}: ${value}`;
-
-      if (index !== tuple.length - 1) {
-        result += ', ';
-      }
-    }
-  });
-
-  return result;
-}
-
 export function formatFunctionArg(arg: ContractCallTxFunctionArg) {
   return formatClarityValue(arg);
 }
@@ -114,8 +85,8 @@ export function formatClarityValue(cv: ClarityValue): FormattedClarityValue {
       maximumFractionDigits: 0,
     });
   }
-  if (isTupleType(cv.type) && typeof cv.repr === 'string') {
-    value = formatTupleResult(cv.repr);
+  if (isTupleType(cv.type) && cv.hex) {
+    value = Cl.stringify(hexToCV(cv.hex));
   }
 
   return {
@@ -158,12 +129,19 @@ const getReprValue = ({ type, value }: ReprValueProps) => {
 
 // TODO: add tests for this
 export function formatFunctionResult(result: ContractCallTxResult): FormattedClarityValue[] {
-  const { success, type, value } = cvToJSON(hexToCV(result.hex)); // TODO: what type are we handling here?
+  const decoded = hexToCV(result.hex);
+  const { success, type, value } = cvToJSON(decoded); // TODO: what type are we handling here?
   if (isTupleType(value?.type)) {
+    const tuple =
+      (decoded.type === ClarityType.ResponseOk || decoded.type === ClarityType.ResponseErr) &&
+      decoded.value.type === ClarityType.Tuple
+        ? decoded.value
+        : undefined;
     const formattedResult = Object.keys(value.value).map((name: string) => {
       const isNestedType = Object.keys(value.value).includes('type');
       const entry = isNestedType ? value.value : value.value[name];
-      const repr = getReprValue(entry);
+      const repr =
+        isTupleType(entry.type) && tuple ? Cl.stringify(tuple.value[name]) : getReprValue(entry);
       const clarityValue = formatClarityValue({
         type: entry.type,
         repr,

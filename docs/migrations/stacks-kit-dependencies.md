@@ -246,8 +246,9 @@ workaround. Standalone `pnpm typecheck` (`tsc --noEmit`) also exited 0.
 
 [stacks-kit-migration/inventory.json](../../stacks-kit-migration/inventory.json)
 uses the original part-1 entries/sites/proof format and preserves all 46 entry
-IDs. Successor Kit symbols stay with the behavior entry they replace; the shared
-Clarity display helper joins the existing display entry. No entry was dropped.
+IDs and the newer base S045 identity. Successor Kit symbols stay with the
+behavior entry they replace; the shared Clarity display helper retains its own
+S045 entry and the base behavior/proof references. No entry was dropped.
 Proofs name existing tests or captured vector IDs, including restored part-1
 round trips for wallet storage, network cookies and query/search cache JSON.
 
@@ -309,3 +310,25 @@ and 23 snapshots, lint, all 132 unit suites (1,639 passed tests, two skips,
 production build and standalone type checking. Neither file remains in the
 PR diff against the base. No NFT runtime fix or staking test change is part
 of this dependency cleanup.
+
+
+## S045 retention follow-up
+
+The shared display helper retains S045 unchanged from agentgraph/5, including
+its behavior and proof references. Its sites are no longer duplicated under
+S033. Both the configured-baseline check and
+AGENTGRAPH_BASE=agentgraph/5 node stacks-kit-migration/check-coverage.mjs --all
+pass: 96 tracked imports, zero missing sites, proof problems or removed entries.
+The configured baseline predates S045, so both comparisons matter.
+
+Lint, all 132 unit suites (1,639 passed tests, two skips, 234 snapshots) and
+standalone type checking passed for this inventory-only follow-up. No runtime,
+dependency, test or repository build configuration changed.
+
+Fresh production-build verification remains pending and is not waived. V8
+exhausted smaller heaps; larger-heap retries were kernel-OOM-killed despite an
+8 GiB configured limit. A verification-only separate webpack worker was also
+OOM-killed, with a measured cgroup peak of 2.622 GiB and sampled peak of
+2.584 GiB. See the workplan for results. Earlier successful builds above are
+historical evidence; the current retry needs adequate runner memory. The
+browser exception remains the only approved exception.

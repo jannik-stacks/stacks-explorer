@@ -2044,14 +2044,6 @@
             "ClarityAbiFunction",
             "ClarityValue"
           ]
-        },
-        {
-          "file": "src/common/utils/clarity-display.ts",
-          "symbol": [
-            "Cl",
-            "ClarityAbiType",
-            "ClarityValue"
-          ]
         }
       ],
       "proof": [
@@ -2104,7 +2096,7 @@
           }
         }
       ],
-      "flow": "Captured Clarity bytes and display snapshots cover ABI labels, nested values, logs, success/failure results, tuples/principals and preserved spacing. KitValue is only a local name for the native ClarityValue type. ABI function metadata is a compile-time Kit contract used by function selection, argument tables and display. Existing utility/form vectors preserve type labels, encoded parameters and result display; component-level clicks remain manual. The shared clarity-display.ts imports now implement the former local display primitives; their native Kit symbols remain in this entry."
+      "flow": "Captured Clarity bytes and display snapshots cover ABI labels, nested values, logs, success/failure results, tuples/principals and preserved spacing. KitValue is only a local name for the native ClarityValue type. ABI function metadata is a compile-time Kit contract used by function selection, argument tables and display. Existing utility/form vectors preserve type labels, encoded parameters and result display; component-level clicks remain manual. Shared clarity-display.ts imports retain the base S045 entry."
     },
     {
       "id": "S034",
@@ -2814,6 +2806,44 @@
           }
         }
       ]
+    },
+    {
+      "id": "S045",
+      "file": "src/common/utils/clarity-display.ts",
+      "line": 3,
+      "symbol": [
+        "Cl",
+        "ClarityAbiType",
+        "ClarityValue"
+      ],
+      "sinks": [
+        "display"
+      ],
+      "sites": [
+        {
+          "file": "src/common/utils/clarity-display.ts",
+          "symbol": [
+            "Cl",
+            "ClarityAbiType",
+            "ClarityValue"
+          ]
+        }
+      ],
+      "proof": [
+        {
+          "test": {
+            "file": "src/app/txid/[txId]/redesign/function-called/__tests__/function-called-utils.test.ts",
+            "name": "formats basic clarity types correctly"
+          }
+        },
+        {
+          "test": {
+            "file": "src/app/txid/[txId]/redesign/function-called/__tests__/function-called-utils.test.ts",
+            "name": "handles tuple values correctly"
+          }
+        }
+      ],
+      "behavior": "Shared Clarity/ABI display functions preserve captured labels, principal/uint/tuple text and pretty result formatting."
     }
   ],
   "dropped": []

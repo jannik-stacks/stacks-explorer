@@ -34,7 +34,7 @@ No implementation blockers. Browser coverage is unavailable because the sandbox 
 Keep transitive SDKs only for retained functionality without a Kit replacement. Preserve the transactions pin if retained integrations require its existing resolution. Keep formatting policy unchanged; no frozen-test changes or unrelated formatting.
 
 ## Status
-Completed — both review-requested files match the base; focused/full tests, coverage, lint, production build and standalone type checking pass.
+In Progress — S045 restored; inventory, lint, unit tests and standalone type checks pass. Production build verification needs a runner retry with adequate free memory.
 
 ## Notes
 
@@ -115,7 +115,7 @@ Final merge-follow-up verification: the submitted source passed `pnpm lint` (six
 
 The merge checker correctly rejected the previous top-level `sites` structure: it reads `entries`, with per-entry `sites` and `proof` references naming a test or vector. Located the unchanged checker and baseline inventory in part-1 history (c4c2e874). Restore the checker unchanged, preserve the baseline entry IDs, attach current Kit symbols to their owning entries, and use named existing tests plus restored part-1 storage round-trip tests. The new context explicitly requires persisted wallet/network/query data round trips; those proofs must not be waived by the browser-only exception. Restored storage tests initially failed only because the provider test driver passed legacy numeric post-condition selectors; migrate those selectors/amount to native Kit strings/bigint and retain the exact captured request snapshot.
 
-The part-1 history provides the actual schema and checker. Replaced the invalid top-level sites document with entries containing sites and named test/vector proofs. Preserved all 46 original IDs; Kit successor imports join their original behavior entries, including the shared display helper. Restored the original wrapper scope without narrowing exclusions, so the checker covers all 93 previously reported Kit/Connect imports plus three retained BNS calls. `node stacks-kit-migration/check-coverage.mjs --all` now exits 0: 96 tracked, zero missing sites, zero proof problems, zero removed entries. The checker file is byte-identical to c4c2e874.
+The part-1 history provides the actual schema and checker. Replaced the invalid top-level sites document with entries containing sites and named test/vector proofs. Preserved all 46 original IDs; Kit successor imports join their original behavior entries. The newer base gives the shared display helper its own S045 identity, restored in the follow-up below. Restored the original wrapper scope without narrowing exclusions, so the checker covers all 93 previously reported Kit/Connect imports plus three retained BNS calls. `node stacks-kit-migration/check-coverage.mjs --all` now exits 0: 96 tracked, zero missing sites, zero proof problems, zero removed entries. The checker file is byte-identical to c4c2e874.
 
 Restored the part-1 wallet/session, network-cookie and query/search-cache tests, their provider/fixtures and original provider snapshot. Focused tests initially failed on old numeric post-condition selectors, then exposed only an optional 0x prefix difference at the actual Connect provider boundary. Updated the test driver to native Kit selectors/bigint and compare canonical argument hex, leaving all captured bytes/expected outputs untouched. Focused result: three suites, 24 tests and the original snapshot passed. The browser exception is not used for these storage proofs. No production code or dependency changed.
 
@@ -154,3 +154,20 @@ Both files are byte-identical to base 5539d1d (also identical to the correspondi
 Post-revert lint exited 0 (six existing warnings, Prettier passed). The exact engine unit command passed all 132 suites, 1,639 tests and 234 snapshots, with two skips. Both reverted files are absent from the PR diff against the base; the remaining PR scope is 24 files.
 
 Post-revert production build exited 0 using the same documented invocation-only font response and resource limits; compilation, TypeScript, all 21 static pages and tracing completed. Standalone pnpm typecheck exited 0. Neither NFTTable nor the staking loader test differs from the base. The inventory document and proposed PR body no longer claim an NFT runtime fix or staking test correction. All checks are complete; git diff --check passed and /news/news.md contains no updates. Browser smoke remains the previously approved limitation with the manual page checklist.
+
+### Merge follow-up: retain the base S045 identity
+
+Reproduced the exact reported failure against agentgraph/5: all 96 imports were covered, but S045 (src/common/utils/clarity-display.ts) was removed without a reason under dropped. The configured local baseline 5539d1d predates S045 and cannot detect that loss.
+
+Restored S045 unchanged from agentgraph/5, including its behavior and existing named test proofs. Removed the helper's duplicate ownership under S033. The scope and empty dropped list are unchanged: this behavior still exists, so it must retain its entry rather than receive a removal waiver. No runtime, dependency, test or repository build configuration changed. The existing inventory checker provides the regression check; no new test category was added.
+
+- [x] Restore S045 and verify its exact base content and sole ownership of the three shared-display imports.
+- [x] Check both configured and actual baselines: 96 tracked sites, zero missing imports, proof problems or removed entries.
+- [x] Run lint, unit tests and standalone type checks; update the dependency inventory.
+- [ ] Complete fresh production-build verification on a runner with adequate available memory.
+
+Verification: lint passed with the six existing warnings and Prettier passed; CI=1 pnpm run test:unit passed all 132 suites, 1,639 tests and 234 snapshots (two skips); pnpm typecheck passed. These checks cover the unchanged saved inventory fix. git diff --check passes.
+
+Build verification remains pending and is not waived. Smaller 1,536/2,048 MiB heaps exhausted V8 (exit 134); larger-heap attempts were kernel-OOM-killed (exit 137). Raising memory.max to 8 GiB did not resolve the kills. The measured peak on that first retry was 3.784 GiB. A later verification-only separate webpack worker, enabled through an external /scratch preload, was also kernel-OOM-killed (Next exit 1), with kernel-reported peak 2,815,778,816 bytes (2.622 GiB) and sampled peak 2.584 GiB. The leaf max/oom counters stayed zero while oom_kill incremented, suggesting host or ancestor memory pressure; kernel dmesg is inaccessible. No such resource option was added to repository configuration. Earlier successful builds remain historical evidence, not a passing fresh retry.
+
+The ready inventory fix must reach the existing branch so the merge checker sees S045 on the commit. The production-build gate remains pending; the browser smoke exception remains the only approved exception. /input/news.md has no updates.

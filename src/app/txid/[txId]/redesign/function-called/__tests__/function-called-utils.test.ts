@@ -399,6 +399,19 @@ describe('Function Called Utils', () => {
       });
     });
 
+    it('preserves every digit of the maximum uint value', () => {
+      const result = formatClarityValue({
+        type: 'uint',
+        repr: 'u340282366920938463463374607431768211455',
+      });
+
+      expect(result).toEqual({
+        name: '',
+        value: '340,282,366,920,938,463,463,374,607,431,768,211,455',
+        type: 'Unsigned Integer',
+      });
+    });
+
     it('handles ustx uint values as integers without STX conversion', () => {
       const result = formatClarityValue({
         type: 'uint',

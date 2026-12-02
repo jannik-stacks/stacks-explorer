@@ -26,7 +26,7 @@ Blocking: none.
 Non-blocking: pinned snapshots and the result Type column were removed before this task.
 
 ## Acceptable Tradeoffs
-Leave result labels empty without an ABI, matching existing argument behavior. Preserve value rendering and decoding.
+Report unavailable result ABI explicitly while preserving value formatting from the decoded type.
 
 ## Status
 Completed
@@ -34,4 +34,8 @@ Completed
 ## Notes
 The remaining production formatFunctionResult caller is ContractCallTxSummaryItems, which consumes values only and needs no ABI lookup. FunctionCalled uses prettyFunctionResult for result rendering. Follow the user's targeted-test instruction; the engine runs the full unit suite. Do not restore deleted snapshots or UI.
 
-Verification: the existing utility test file passes all 29 tests. The three issue examples failed with their reported labels before the fix. Formatting checked with Prettier; diff reviewed. The removed snapshot file has no entries to update in this checkout; the two surviving inline expectations now use ABI-derived response labels.
+Verification: the existing utility test file passes all 33 tests. The three issue examples failed with their reported labels before the fix. Formatting checked with Prettier; diff reviewed. The removed snapshot file has no entries to update in this checkout; the two surviving inline expectations now use ABI-derived response labels.
+
+Review revision: remove silent empty result labels. Add regressions for missing ABI on the production summary path, including uint formatting, principal formatting, and response values.
+
+Review verification: four missing-ABI regressions failed before the revision and pass afterward. Non-tuple value formatting uses the decoded type unchanged, while its label comes from the ABI or explicitly reads `ABI unavailable`. The summary caller can continue consuming formatted values without an ABI lookup. Targeted ESLint and diff checks pass.

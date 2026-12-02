@@ -441,6 +441,20 @@ describe('Function Called Utils', () => {
 
   describe('formatFunctionResult', () => {
     it.each([
+      { type: 'uint', repr: 'u1000', value: '1,000' },
+      { type: 'principal', repr: "'SP123", value: 'SP123' },
+      { type: '(response bool UnknownType)', repr: '(ok true)', value: '(ok true)' },
+      { type: '(optional none)', repr: 'none', value: 'none' },
+    ])('reports unavailable ABI and preserves $type value formatting', ({ type, repr, value }) => {
+      (hexToCV as jest.Mock).mockReturnValue({});
+      (cvToJSON as jest.Mock).mockReturnValue({ type, value: null });
+
+      expect(formatFunctionResult({ hex: '0x1234', repr })).toEqual([
+        { name: '', value, type: 'ABI unavailable' },
+      ]);
+    });
+
+    it.each([
       {
         hex: '0x0703',
         repr: '(ok true)',

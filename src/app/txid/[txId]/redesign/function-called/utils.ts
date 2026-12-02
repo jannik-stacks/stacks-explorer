@@ -180,7 +180,7 @@ export function formatFunctionResult(
   result: ContractCallTxResult,
   functionAbi?: ClarityAbiFunction
 ): FormattedClarityValue[] {
-  const { success, value } = cvToJSON(hexToCV(result.hex)); // TODO: what type are we handling here?
+  const { type, value } = cvToJSON(hexToCV(result.hex)); // TODO: what type are we handling here?
   if (isTupleType(value?.type)) {
     const formattedResult = Object.keys(value.value).map((name: string) => {
       const isNestedType = Object.keys(value.value).includes('type');
@@ -196,10 +196,17 @@ export function formatFunctionResult(
     return formattedResult;
   } else {
     const formattedResult = formatClarityValue({
-      type: functionAbi ? getTypeString(functionAbi.outputs.type) : '',
+      type,
       repr: result.repr,
     });
-    return [formattedResult];
+    return [
+      {
+        ...formattedResult,
+        type: functionAbi
+          ? formatClarityValueType(getTypeString(functionAbi.outputs.type))
+          : 'ABI unavailable',
+      },
+    ];
   }
 }
 
